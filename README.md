@@ -106,14 +106,14 @@ Defines which driver versions and OCP versions to build:
 ```json
 [
   {
-    "driver": "2.22.2.0",
-    "ocp_versions": ["4.16", "4.17", "4.18", "4.19"]
+    "driver": "2.31.7.0",
+    "ocp_versions": ["4.21", "4.22", "5.0"]
   }
 ]
 ```
 
 ### driver-toolkit/driver-toolkit.json
-Auto-generated mapping of OCP versions to DTK images. Updated nightly via GitHub Actions.
+Auto-generated mapping of OCP versions to DTK images, one entry per DTK image. OCP 5.x versions have two entries, one for RHEL 9 and one for RHEL 10, and kernel images are built for both. Updated nightly via GitHub Actions.
 
 ## Third-Party Dependencies
 

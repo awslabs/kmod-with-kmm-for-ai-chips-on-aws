@@ -89,6 +89,14 @@ echo "Syncing to ECR repository ${DTK_ECR_REPOSITORY_NAME} in region ${AWS_REGIO
 jq -c '.[]' driver-toolkit.json | while read -r item; do
     dtk_image=$(echo "${item}" | jq -r '.dtk')
     version=$(echo "${item}" | jq -r '.version')
+    rhel=$(echo "${item}" | jq -r '.rhel // "9"')
+    
+    # ECR tag: OCP version for RHEL 9 (unchanged from before), plus a -rhel<N> suffix
+    # for other RHEL streams, since an OCP 5.x release has a RHEL 9 and a RHEL 10 DTK.
+    ecr_image_tag="${version}"
+    if [ "${rhel}" != "9" ]; then
+        ecr_image_tag="${version}-rhel${rhel}"
+    fi
     
     # Extract SHA from the image
     sha=$(echo "${dtk_image}" | cut -d@ -f2)
@@ -96,7 +104,7 @@ jq -c '.[]' driver-toolkit.json | while read -r item; do
     # Check if image with this SHA already exists in ECR
     if ! aws ecr describe-images \
         --repository-name "${DTK_ECR_REPOSITORY_NAME}" \
-        --image-ids imageTag="${version}" \
+        --image-ids imageTag="${ecr_image_tag}" \
         --no-cli-pager >/dev/null 2>&1; then
         
         echo "Pulling image ${dtk_image} ..."
@@ -109,13 +117,13 @@ jq -c '.[]' driver-toolkit.json | while read -r item; do
         PULLED_IMAGE_ID=$(podman inspect --format '{{.Id}}' "${dtk_image}" 2>/dev/null || podman images --format "{{.ID}}" --filter "reference=${dtk_image}")
         
         # Tag the image for ECR
-        ecr_tag="${ECR_REGISTRY}/${DTK_ECR_REPOSITORY_NAME}:${version}"
+        ecr_tag="${ECR_REGISTRY}/${DTK_ECR_REPOSITORY_NAME}:${ecr_image_tag}"
         podman tag "${dtk_image}" "${ecr_tag}" >/dev/null 2>&1
         
         # Get the image ID of the tagged image for later cleanup
         TAGGED_IMAGE_ID=$(podman inspect --format '{{.Id}}' "${ecr_tag}" 2>/dev/null || podman images --format "{{.ID}}" --filter "reference=${ecr_tag}")
         
-        echo "Pushing image to ECR with tag ${version}..."
+        echo "Pushing image to ECR with tag ${ecr_image_tag}..."
         if ! podman push "${ecr_tag}" >/dev/null 2>&1; then
             echo "Error: Failed to push image to ECR"
             podman rmi "${dtk_image}" "${ecr_tag}" >/dev/null 2>&1 || true
@@ -125,7 +133,7 @@ jq -c '.[]' driver-toolkit.json | while read -r item; do
         # Get the new SHA from ECR
         ecr_sha=$(aws ecr describe-images \
             --repository-name "${DTK_ECR_REPOSITORY_NAME}" \
-            --image-ids imageTag="${version}" \
+            --image-ids imageTag="${ecr_image_tag}" \
             --query 'imageDetails[0].imageDigest' \
             --output text \
             --no-cli-pager)
@@ -149,7 +157,7 @@ jq -c '.[]' driver-toolkit.json | while read -r item; do
         fi
         
     else
-        echo "Image for version ${version} already exists in ECR, skipping..."
+        echo "Image ${ecr_image_tag} already exists in ECR, skipping..."
     fi
 
 done

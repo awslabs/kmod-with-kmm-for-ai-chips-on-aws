@@ -57,14 +57,14 @@ Without this authentication, you will not be able to access the Driver Toolkit i
 
 ## driver-toolkit.sh
 
-This script gathers and catalogs OpenShift Driver Toolkit information across OpenShift versions 4.16-4.19, with enhanced GitHub Actions integration.
+This script gathers and catalogs OpenShift Driver Toolkit information for the OpenShift versions listed in `OCP_VERSIONS` at the top of the script (currently 4.21, 4.22 and 5.0), with enhanced GitHub Actions integration.
 
 ### Functionality
 
 1. **Dependency Checking**: Validates required tools (curl, jq, OpenShift CLI)
 2. **Release Scanning**: Queries Quay.io for OpenShift release tags with pagination
-3. **DTK Extraction**: Uses `oc adm release info` to extract driver-toolkit images
-4. **JSON Generation**: Creates structured records with version, architecture, and DTK image details
+3. **DTK Extraction**: Uses `oc adm release info` to extract driver-toolkit images. OCP 5.x releases ship two toolkits, `driver-toolkit` (RHEL 9) and `driver-toolkit-10` (RHEL 10), and both are recorded. The script stops with an error if a toolkit lookup fails, so an empty `dtk` value is never written.
+4. **JSON Generation**: Creates structured records with version, architecture, RHEL major version and DTK image details
 5. **Smart Output**: Generates sorted `driver-toolkit.json` with version-based ordering
 
 ### Environment Detection
@@ -109,12 +109,21 @@ Generates `driver-toolkit.json` with entries like:
 ```json
 [
   {
-    "version": "4.16.0",
+    "version": "5.0.4",
     "arch": "x86_64",
-    "dtk": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:..."
+    "rhel": "9",
+    "dtk": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:..."
+  },
+  {
+    "version": "5.0.4",
+    "arch": "x86_64",
+    "rhel": "10",
+    "dtk": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:..."
   }
 ]
 ```
+
+Each entry is one DTK image. An OCP 5.x version appears twice, once per RHEL stream, and each DTK ships a different kernel. `dtk-sync-to-ecr.sh` tags RHEL 9 DTKs as `<ocp-version>` and other RHEL streams as `<ocp-version>-rhel<N>`.
 
 This data drives both automated builds and manual development workflows.
 
