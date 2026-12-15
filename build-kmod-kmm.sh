@@ -519,7 +519,7 @@ cp "${SCRIPT_DIR}/container/build-module.sh" "${TEMP_DIR}/"
 chmod +x "${TEMP_DIR}/build-module.sh"
 
 # Copy licenses directory to output directory for container build
-cp -r "${SCRIPT_DIR}/container/licenses" "${OUTPUT_DIR}/"
+cp -R "${SCRIPT_DIR}/container/licenses" "${OUTPUT_DIR}/"
 
 
 
