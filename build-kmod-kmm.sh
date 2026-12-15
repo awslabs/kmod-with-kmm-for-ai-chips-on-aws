@@ -537,6 +537,7 @@ echo "OCP versions to build: $(echo "${OCP_VERSIONS_TO_BUILD}" | tr '\n' ' ')"
 # Collect unique kernel versions and track OCP mappings
 echo "Collecting kernel versions from OCP versions..."
 declare -A KERNEL_TO_OCPS  # Maps kernel version to list of OCP versions
+declare -A KERNEL_TO_DTK   # Maps kernel version to the DTK image that ships it
 
 # First pass: collect all kernel versions and their OCP mappings
 for ocp_major in ${OCP_VERSIONS_TO_BUILD}; do
@@ -566,6 +567,9 @@ for ocp_major in ${OCP_VERSIONS_TO_BUILD}; do
                 KERNEL_TO_OCPS[${KERNEL_VERSION}]="${KERNEL_TO_OCPS[${KERNEL_VERSION}]}, ${version}"
             else
                 KERNEL_TO_OCPS[${KERNEL_VERSION}]="${version}"
+                # Build with the DTK that ships this kernel. An OCP 5.x release has
+                # two DTKs (RHEL 9 and RHEL 10), so the OCP version alone is not enough.
+                KERNEL_TO_DTK[${KERNEL_VERSION}]="${dtk_image}"
             fi
         else
             echo "Warning: Could not extract kernel version for OCP ${version}, skipping"
@@ -600,14 +604,14 @@ for KERNEL_VERSION in "${!KERNEL_TO_OCPS[@]}"; do
         continue
     fi
     
-    # Find any OCP version that uses this kernel for building
+    # Find any OCP version that uses this kernel (used for logging)
     SAMPLE_OCP=$(echo "${KERNEL_TO_OCPS[${KERNEL_VERSION}]}" | cut -d',' -f1 | xargs)
     
-    # Get DTK image for this kernel version
-    dtk_image=$(jq -r --arg version "${SAMPLE_OCP}" '.[] | select(.version == $version) | .dtk' "${SCRIPT_DIR}/driver-toolkit/driver-toolkit.json")
+    # DTK image recorded for this kernel in the first pass
+    dtk_image="${KERNEL_TO_DTK[${KERNEL_VERSION}]:-}"
     
     if [ -z "${dtk_image}" ] || [ "${dtk_image}" = "null" ]; then
-        echo "Error: Could not find DTK image for OCP ${SAMPLE_OCP}"
+        echo "Error: Could not find DTK image for kernel ${KERNEL_VERSION} (OCP ${SAMPLE_OCP})"
         continue
     fi
     
@@ -665,9 +669,6 @@ for KERNEL_VERSION in "${!KERNEL_TO_OCPS[@]}"; do
         
     else
         echo "Local/Dev: Building kernel image ${KERNEL_TAG}"
-        
-        # Get DTK image from Quay.io (same as GitHub Actions)
-        dtk_image=$(jq -r --arg version "${SAMPLE_OCP}" '.[] | select(.version == $version) | .dtk' "${SCRIPT_DIR}/driver-toolkit/driver-toolkit.json")
         
         # Build kernel module for this kernel version
         set +e

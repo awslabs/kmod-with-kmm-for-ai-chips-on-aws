@@ -56,8 +56,11 @@ fi
 #        3) mark the now-unused static fop function __maybe_unused (avoids -Werror).
 # Safe for older drivers (2.26.5.0, 2.27.4.0): they contain none of these lines, so every
 # sed below is a guaranteed no-op.
-RHEL_MINOR=$(echo "${KERNEL_VERSION}" | sed -n 's/.*el[0-9][_\.]\([0-9]*\).*/\1/p')
-if [ "${RHEL_MINOR:-0}" -ge 6 ] 2>/dev/null; then
+# Scope: RHEL 9 only. RHEL 10 (kernel 6.12, e.g. el10_2 on OCP 5.0) does not need it:
+#   neuron 2.31.7.0 builds and links unpatched against 6.12.0-211.77.1.el10_2.
+RHEL_MAJOR=$(echo "${KERNEL_VERSION}" | sed -n 's/.*\.el\([0-9]*\)[_.].*/\1/p')
+RHEL_MINOR=$(echo "${KERNEL_VERSION}" | sed -n 's/.*\.el[0-9]*[_.]\([0-9]*\).*/\1/p')
+if [ "${RHEL_MAJOR:-0}" -eq 9 ] 2>/dev/null && [ "${RHEL_MINOR:-0}" -ge 6 ] 2>/dev/null; then
     echo "RHEL 9.${RHEL_MINOR} detected, disabling custom .get_unmapped_area fop (neuron 2.28+)..."
     # 1) neutralize helper macro (both RHEL >=9.5 and pre-9.5 branches) -> no kernel symbol ref
     sed -i 's/mm_get_unmapped_area(current->mm, filep, addr, len, pgoff, flags)/(addr)/g' neuron_mmap.h
