@@ -289,6 +289,12 @@
   },
   {
     "arch": "x86_64",
+    "dtk": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:1cc0409870e937f92464bbd33e88a4b44288aec744705908a8b0b06416d57eee",
+    "rhel": "9",
+    "version": "4.21.48"
+  },
+  {
+    "arch": "x86_64",
     "dtk": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:87941abc4ee4070fd8deefffa8c47d85e75fbd4d4de959efcce84e085029813b",
     "rhel": "9",
     "version": "4.22.0"
@@ -457,6 +463,12 @@
   },
   {
     "arch": "x86_64",
+    "dtk": "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:dc7eb7cfd46a2523f117b6516a57cccc717de90480852cee556019e9804a74cc",
+    "rhel": "9",
+    "version": "4.22.28"
+  },
+  {
+    "arch": "x86_64",
     "dtk": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:b3154dee6238bdd1e56267a8f0f19dd52b37f0fbf6dd7040aeda21669df086d8",
     "rhel": "9",
     "version": "5.0.0"
@@ -538,5 +550,17 @@
     "dtk": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:c6a6cbb9ca3fe4363bf5c3b819e86b7faf4d704797200bb9d27f5677947304dd",
     "rhel": "10",
     "version": "5.0.6"
+  },
+  {
+    "arch": "x86_64",
+    "dtk": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:c4854ea90112b22e6ea0e93bf67755497060f66272a8b71499f9b4fbf198ad10",
+    "rhel": "9",
+    "version": "5.0.7"
+  },
+  {
+    "arch": "x86_64",
+    "dtk": "quay.io/openshift-release-dev/ocp-v5.0-art-dev@sha256:c6a6cbb9ca3fe4363bf5c3b819e86b7faf4d704797200bb9d27f5677947304dd",
+    "rhel": "10",
+    "version": "5.0.7"
   }
 ]
